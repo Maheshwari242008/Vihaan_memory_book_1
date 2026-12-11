@@ -1,0 +1,3 @@
+import { createContext,useContext,useEffect,useState } from 'react';
+type Theme='heirloom'|'starry'|'sky'; const ThemeContext=createContext<{theme:Theme;setTheme:(t:Theme)=>void}>({theme:'heirloom',setTheme:()=>{}});
+export function ThemeProvider({children}:{children:React.ReactNode}){const [theme,setThemeState]=useState<Theme>(()=>(localStorage.getItem('vihaan-theme') as Theme)||'heirloom');const setTheme=(t:Theme)=>{setThemeState(t);localStorage.setItem('vihaan-theme',t)};useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);return <ThemeContext.Provider value={{theme,setTheme}}>{children}</ThemeContext.Provider>}; export const useTheme=()=>useContext(ThemeContext);
