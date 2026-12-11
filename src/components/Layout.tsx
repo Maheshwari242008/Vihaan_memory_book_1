@@ -1,3 +1,153 @@
-import { Link,NavLink,Outlet } from 'react-router-dom'; import { Music2, MoonStar, Palette, Sparkles, LogIn, Volume2, VolumeX } from 'lucide-react'; import { useTheme } from '../context/ThemeContext'; import { useEffect,useRef,useState } from 'react'; import { getWebsiteSettings } from '../lib/data';
-export function Layout(){const {theme,setTheme}=useTheme();const [music,setMusic]=useState('');const [playing,setPlaying]=useState(false);const [muted,setMuted]=useState(false);const [volume,setVolume]=useState(0.45);const audio=useRef<HTMLAudioElement>(null);useEffect(()=>{getWebsiteSettings().then(s=>setMusic(s?.background_music_url||'')).catch(()=>{})},[]);useEffect(()=>{if(audio.current){audio.current.volume=volume;audio.current.muted=muted;if(playing)audio.current.play().catch(()=>setPlaying(false));else audio.current.pause()}},[playing,music,volume,muted]);return <><header className="topbar"><Link className="brand" to="/"><span className="brand-mark">✦</span><span>Vihaan's Memory Book<small>little moments, forever</small></span></Link><nav><NavLink to="/sky">Night Sky</NavLink><NavLink to="/wall">Memory Wall</NavLink><NavLink to="/compare">Then & Now</NavLink><NavLink to="/slideshow">Journey</NavLink><Link to="/birthday">Birthday</Link></nav><div className="header-actions"><label className="theme-select" title="Change theme"><Palette size={16}/><select aria-label="Choose theme" value={theme} onChange={e=>setTheme(e.target.value as 'heirloom'|'starry'|'sky')}><option value="heirloom">Heirloom</option><option value="starry">Starry night</option><option value="sky">Sky blue</option></select></label>{music&&<div className="music-controls"><button className="icon-button" aria-label={playing?'Pause music':'Play music'} onClick={()=>setPlaying(!playing)}><Music2 size={16}/></button><button className="icon-button music-mute" aria-label={muted?'Unmute music':'Mute music'} onClick={()=>setMuted(!muted)}>{muted?<VolumeX size={15}/>:<Volume2 size={15}/>}</button><input aria-label="Music volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={e=>setVolume(Number(e.target.value))}/></div>}<Link className="login-link" to="/creator-login"><LogIn size={15}/> Creator Login</Link><audio ref={audio} src={music} loop onEnded={()=>setPlaying(false)}/></div></header><main><Outlet/></main><footer className="footer"><span>Made with all the love in the world</span><Sparkles size={15}/><span>For Vihaan, always.</span></footer></>}
-export function PageTitle({eyebrow,title,subtitle}:{eyebrow?:string;title:string;subtitle?:string}){return <div className="page-title">{eyebrow&&<span className="eyebrow"><MoonStar size={14}/>{eyebrow}</span>}<h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</div>}
+
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import {
+  Music2,
+  MoonStar,
+  Palette,
+  Sparkles,
+  LogIn,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { useEffect, useRef, useState } from 'react';
+
+const MUSIC_FILE = '/music/vihaan-song.mp3';
+
+export function Layout() {
+  const { theme, setTheme } = useTheme();
+
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(0.45);
+
+  const audio = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    if (audio.current) {
+      audio.current.volume = volume;
+      audio.current.muted = muted;
+
+      if (playing) {
+        audio.current.play().catch(() => setPlaying(false));
+      } else {
+        audio.current.pause();
+      }
+    }
+  }, [playing, volume, muted]);
+
+  return (
+    <>
+      <header className="topbar">
+        <Link className="brand" to="/">
+          <span className="brand-mark">✦</span>
+          <span>
+            Vihaan's Memory Book
+            <small>little moments, forever</small>
+          </span>
+        </Link>
+
+        <nav>
+          <NavLink to="/sky">Night Sky</NavLink>
+          <NavLink to="/wall">Memory Wall</NavLink>
+          <NavLink to="/compare">Then & Now</NavLink>
+          <NavLink to="/slideshow">Journey</NavLink>
+          <Link to="/birthday">Birthday</Link>
+        </nav>
+
+        <div className="header-actions">
+          <label className="theme-select" title="Change theme">
+            <Palette size={16} />
+
+            <select
+              aria-label="Choose theme"
+              value={theme}
+              onChange={e =>
+                setTheme(e.target.value as 'heirloom' | 'starry' | 'sky')
+              }
+            >
+              <option value="heirloom">Heirloom</option>
+              <option value="starry">Starry night</option>
+              <option value="sky">Sky blue</option>
+            </select>
+          </label>
+
+          <div className="music-controls">
+            <button
+              className="icon-button"
+              aria-label={playing ? 'Pause music' : 'Play music'}
+              onClick={() => setPlaying(!playing)}
+            >
+              <Music2 size={16} />
+            </button>
+
+            <button
+              className="icon-button music-mute"
+              aria-label={muted ? 'Unmute music' : 'Mute music'}
+              onClick={() => setMuted(!muted)}
+            >
+              {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            </button>
+
+            <input
+              aria-label="Music volume"
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={volume}
+              onChange={e => setVolume(Number(e.target.value))}
+            />
+          </div>
+
+          <Link className="login-link" to="/creator-login">
+            <LogIn size={15} />
+            Creator Login
+          </Link>
+
+          <audio
+            ref={audio}
+            src={MUSIC_FILE}
+            loop
+            preload="auto"
+          />
+        </div>
+      </header>
+
+      <main>
+        <Outlet />
+      </main>
+
+      <footer className="footer">
+        <span>Made with all the love in the world</span>
+        <Sparkles size={15} />
+        <span>For Vihaan, always.</span>
+      </footer>
+    </>
+  );
+}
+
+export function PageTitle({
+  eyebrow,
+  title,
+  subtitle,
+}: {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+}) {
+  return (
+    <div className="page-title">
+      {eyebrow && (
+        <span className="eyebrow">
+          <MoonStar size={14} />
+          {eyebrow}
+        </span>
+      )}
+
+      <h1>{title}</h1>
+
+      {subtitle && <p>{subtitle}</p>}
+    </div>
+  );
+}
